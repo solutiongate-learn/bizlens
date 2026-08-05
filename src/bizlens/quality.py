@@ -1,6 +1,6 @@
 """
 BizLens Quality Module — Data Quality Assessment
-Version: 2.3.5
+Version: 2.3.6
 """
 
 import pandas as pd

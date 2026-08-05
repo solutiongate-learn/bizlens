@@ -1,5 +1,5 @@
 """
-Regression tests for BizLens v2.3.5 (trust + curriculum release).
+Regression tests for BizLens v2.3.6 (trust + curriculum release).
 
 Covers:
 - Integer-column outlier injection
@@ -49,7 +49,7 @@ def _silence(fn, *args, **kwargs):
 
 class TestVersion(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, "2.3.5")
+        self.assertEqual(__version__, "2.3.6")
 
 
 class TestAddOutliers(unittest.TestCase):
@@ -164,6 +164,32 @@ class TestModulesExported(unittest.TestCase):
         self.assertTrue(hasattr(bl, "ml"))
         self.assertTrue(hasattr(bl, "viz"))
         bl.viz.apply_theme()
+
+
+class TestSelfPacedHelpers(unittest.TestCase):
+    def test_encode_categorical(self):
+        df = pd.DataFrame({"day": ["Sat", "Sun", "Sat"], "x": [1.0, 2.0, 3.0]})
+        enc, info = _silence(
+            bl.preprocess.preprocess.encode_categorical, df, columns=["day"]
+        )
+        self.assertTrue(len(info["new_columns"]) >= 1)
+        self.assertTrue(all(pd.api.types.is_numeric_dtype(enc[c]) for c in info["new_columns"]))
+
+    def test_ml_rejects_categoricals_with_hint(self):
+        df = pd.DataFrame({"day": ["Sat", "Sun"] * 10, "y": np.arange(20, dtype=float)})
+        with self.assertRaises(TypeError) as ctx:
+            _silence(ml.linear_regression_report, df, features=["day"], target="y")
+        msg = str(ctx.exception)
+        self.assertIn("encode_categorical", msg)
+
+    def test_correlation_analysis_aliases(self):
+        df = pd.DataFrame({"a": np.random.randn(40), "b": np.random.randn(40)})
+        _silence(bl.inference.inference.correlation_analysis, df["a"], df["b"])
+        _silence(bl.inference.inference.correlation_analysis, df)
+
+    def test_data_source_info(self):
+        info = _silence(bl.data_source_info, "tips")
+        self.assertIn("tips", info)
 
 
 if __name__ == "__main__":

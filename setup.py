@@ -1,5 +1,5 @@
 """
-Setup configuration for BizLens v2.3.5.
+Setup configuration for BizLens v2.3.6.
 
 Prefer ``pip install .`` / ``python -m build`` via pyproject.toml.
 This setup.py remains for compatibility with older tooling.

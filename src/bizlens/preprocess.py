@@ -1,5 +1,5 @@
 """
-BizLens Preprocessing Module v2.3.5
+BizLens Preprocessing Module v2.3.6
 Creates realistic messy data and provides cleaning pipeline.
 Designed to be better than textbook examples.
 """
@@ -100,6 +100,108 @@ class preprocess:
             console.print(f"[dim][Profiling] preprocess.add_missing_values completed in {time.perf_counter()-start:.4f}s[/dim]")
         return df
 
+
+    @staticmethod
+    def encode_categorical(
+        df,
+        columns=None,
+        drop_first: bool = True,
+        prefix_sep: str = "_",
+        show_timing: bool = False,
+    ):
+        """
+        One-hot encode categorical columns so models can use them as numbers.
+
+        Self-paced teaching note
+        ------------------------
+        Algorithms like linear/logistic regression and trees-in-sklearn need
+        **numeric** inputs. A value like ``day="Sat"`` is a *label*, not a
+        quantity. One-hot encoding creates columns such as ``day_Sat`` with
+        0/1 flags ("is this Saturday?").
+
+        Parameters
+        ----------
+        columns : list or None
+            Columns to encode. Default: all object/category columns.
+        drop_first : bool
+            Drop one dummy per feature to reduce collinearity (recommended for
+            linear/logistic models).
+
+        Returns
+        -------
+        encoded : DataFrame
+        info : dict
+            ``{"encoded_columns": [...], "new_columns": [...], "mapping_notes": str}``
+        """
+        if ENABLE_PROFILING or show_timing:
+            start = time.perf_counter()
+
+        out = to_pandas(df).copy()
+        if columns is None:
+            columns = out.select_dtypes(include=["object", "category", "bool"]).columns.tolist()
+        columns = [c for c in columns if c in out.columns]
+        if not columns:
+            console.print(
+                "[yellow]⚠️ No categorical columns to encode "
+                "(object/category/bool). Returning a copy unchanged.[/yellow]"
+            )
+            return out, {"encoded_columns": [], "new_columns": [], "mapping_notes": "none"}
+
+        before_cols = set(out.columns)
+        # Show level counts so learners see what will expand
+        from rich.table import Table as RichTable
+
+        preview = RichTable(title="Categorical encoding plan", header_style="bold blue")
+        preview.add_column("Column", style="cyan")
+        preview.add_column("Type")
+        preview.add_column("# levels", justify="right")
+        preview.add_column("Example levels")
+        for c in columns:
+            levels = out[c].dropna().astype(str).unique().tolist()
+            preview.add_row(
+                c,
+                str(out[c].dtype),
+                str(len(levels)),
+                ", ".join(levels[:5]) + ("…" if len(levels) > 5 else ""),
+            )
+        console.print(preview)
+        console.print(
+            "[dim]Why encode? 'Sat' is a category name — models need numbers. "
+            "day_Sat=1 means 'this row is Saturday'; day_Sat=0 means 'not Saturday'.[/dim]"
+        )
+
+        out = pd.get_dummies(
+            out,
+            columns=columns,
+            drop_first=drop_first,
+            prefix_sep=prefix_sep,
+            dtype=float,
+        )
+        new_cols = sorted(set(out.columns) - before_cols)
+        console.print(
+            f"[green]✅ Encoded {len(columns)} column(s) → "
+            f"{len(new_cols)} dummy feature(s)"
+            f"{' (drop_first=True)' if drop_first else ''}[/green]"
+        )
+        if new_cols:
+            console.print(f"[dim]New columns: {new_cols[:12]}{'…' if len(new_cols) > 12 else ''}[/dim]")
+
+        if ENABLE_PROFILING or show_timing:
+            console.print(
+                f"[dim][Profiling] preprocess.encode_categorical "
+                f"in {time.perf_counter() - start:.4f}s[/dim]"
+            )
+
+        info = {
+            "encoded_columns": columns,
+            "new_columns": new_cols,
+            "drop_first": drop_first,
+            "mapping_notes": (
+                "One-hot dummies: 1 = level present, 0 = absent. "
+                "Baseline level omitted when drop_first=True."
+            ),
+        }
+        return out, info
 
     @staticmethod
     def make_messy_data(clean_df, outlier_rate=0.05, duplicate_rate=0.03, missing_rate=0.08, show_timing: bool = False):

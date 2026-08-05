@@ -1,6 +1,6 @@
 """
 BizLens Process Mining Module — Event Log & Business Process Analysis
-Version: 2.3.5
+Version: 2.3.6
 """
 
 import pandas as pd

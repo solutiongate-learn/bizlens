@@ -1,7 +1,7 @@
 """
 BizLens ML helpers — teaching-first classical machine learning.
 
-Version: 2.3.5
+Version: 2.3.6
 
 Design notes
 ------------
@@ -61,14 +61,44 @@ def _xy(
     features: Sequence[str],
     target: str,
 ) -> Tuple[pd.DataFrame, pd.Series]:
-    """Extract feature matrix X and target y; drop rows with missing values."""
+    """Extract feature matrix X and target y; drop rows with missing values.
+
+    Raises learner-friendly errors when categoricals slip into feature lists.
+    """
     missing = [c for c in list(features) + [target] if c not in df.columns]
     if missing:
-        raise ValueError(f"Columns not found: {missing}")
+        raise ValueError(
+            f"⚠️ BizLens: column(s) not found: {missing}. "
+            f"Available columns: {list(df.columns)}"
+        )
     sub = df[list(features) + [target]].dropna()
     if len(sub) < 5:
-        raise ValueError("Need at least 5 complete rows after dropping missing values.")
-    return sub[list(features)], sub[target]
+        raise ValueError(
+            "⚠️ BizLens: need at least 5 complete rows after dropping missing values. "
+            "Check missing data with bl.diagnostic.diagnostic.missing_value_analysis(df) "
+            "or impute/drop nulls first."
+        )
+
+    non_numeric = [
+        c
+        for c in features
+        if not pd.api.types.is_numeric_dtype(sub[c])
+    ]
+    if non_numeric:
+        sample_vals = {c: sub[c].dropna().astype(str).unique()[:4].tolist() for c in non_numeric}
+        raise TypeError(
+            "⚠️ BizLens: these feature columns are not numeric: "
+            f"{non_numeric} (examples: {sample_vals}).\n"
+            "Models need numbers — category labels like 'Sat' or 'Female' cannot be slopes.\n"
+            "Fix (self-paced):\n"
+            "  encoded, info = bl.preprocess.preprocess.encode_categorical(df)\n"
+            "  # then pass only numeric columns, e.g. encoded.select_dtypes('number')\n"
+            "Or manually map binaries:  df['sex_m'] = (df['sex'] == 'male').astype(int)\n"
+            "See notebook: notebooks/New_Data_Prep_101.ipynb"
+        )
+
+    # Target: allow classification labels (object) — callers choose task
+    return sub[list(features)].astype(float), sub[target]
 
 
 class ml:

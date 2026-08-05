@@ -5,6 +5,22 @@ All notable changes to BizLens are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.3.6] — 2026-08-05
+
+### Added
+
+- **`preprocess.encode_categorical`** — one-hot encoding with Rich teaching table (“why Sat → day_Sat”)
+- **`datasets.data_source_info` / `DATA_SOURCES`** — licensing cards for self-paced transparency
+- **`inference.correlation_analysis`** — flexible API: `(x, y)` or full DataFrame (no more missing-method gotcha)
+- **`New_Data_Prep_101.ipynb`** — foundations notebook before ML
+- Learner-friendly ML errors when categorical columns are passed as features
+- Licensing markdown cells in all curriculum notebooks
+
+### Fixed
+
+- Self-paced ML path: explicit sex encoding + intentional error demos in logistic/trees notebooks
+- Polars/normality hardening retained from 2.3.5 validation
+
 ## [2.3.5] — 2026-08-05
 
 ### Added

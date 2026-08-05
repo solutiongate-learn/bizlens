@@ -7,7 +7,7 @@ Descriptive · Diagnostic · Classical ML · Process mining intro · Rich tables
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release: v2.3.5**
+**Current release: v2.3.6**
 
 BizLens is a lightweight analytics library designed for **BBA/MBA classrooms**, workshops, and reproducible demos. It focuses on clear tables, honest statistical reporting, and real teaching datasets — not an enterprise “do everything” suite.
 
@@ -78,6 +78,7 @@ Self-contained notebooks under [`notebooks/`](notebooks/). Each installs BizLens
 
 | Notebook | Colab | Primary data |
 |----------|-------|----------------|
+| [Data Prep 101](notebooks/New_Data_Prep_101.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/solutiongate-learn/bizlens/blob/main/notebooks/New_Data_Prep_101.ipynb) | `tips` (encoding first) |
 | [Quick Start](notebooks/New_Quick_Start_bizlens.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/solutiongate-learn/bizlens/blob/main/notebooks/New_Quick_Start_bizlens.ipynb) | `tips` |
 | [Statistical Inference](notebooks/New_Statistical_Inference.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/solutiongate-learn/bizlens/blob/main/notebooks/New_Statistical_Inference.ipynb) | `tips` |
 | [Chi-Square](notebooks/New_ChiSquareTest.ipynb) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/solutiongate-learn/bizlens/blob/main/notebooks/New_ChiSquareTest.ipynb) | `titanic` |
@@ -137,7 +138,7 @@ Release process: see [DEPLOY.md](DEPLOY.md). Roadmap: [ROADMAP.md](ROADMAP.md). 
 ## Citation / teaching use
 
 ```text
-Singh, S. (2026). BizLens (Version 2.3.5) [Computer software].
+Singh, S. (2026). BizLens (Version 2.3.6) [Computer software].
 https://github.com/solutiongate-learn/bizlens
 ```
 

@@ -1,6 +1,6 @@
 """
 BizLens Inference Module — Statistical Inference & Hypothesis Testing
-Version: 2.3.5
+Version: 2.3.6
 """
 
 import pandas as pd
@@ -165,3 +165,38 @@ class inference:
             console.print(f"[dim][Profiling] inference.correlation_test completed in {duration:.4f}s[/dim]")
 
         return {'pearson_r': r, 'p_value': p_pearson}
+
+    @staticmethod
+    def correlation_analysis(x, y=None, show_timing: bool = False):
+        """
+        Correlation helper with a flexible signature for self-paced learners.
+
+        Usage
+        -----
+        * Two series (Pearson/Spearman + p-values)::
+
+            bl.inference.inference.correlation_analysis(tips["total_bill"], tips["tip"])
+
+        * Whole DataFrame (pairwise numeric correlations via diagnostic)::
+
+            bl.inference.inference.correlation_analysis(tips)
+
+        This removes the common confusion between ``correlation_test`` (two
+        variables) and ``diagnostic.correlation_analysis`` (full matrix).
+        """
+        # DataFrame / matrix path
+        if y is None:
+            data = to_pandas(x)
+            if isinstance(data, pd.DataFrame):
+                from .diagnostic import diagnostic
+
+                console.print(
+                    "[dim]Tip: full-frame correlation matrix "
+                    "(same as bl.diagnostic.diagnostic.correlation_analysis).[/dim]"
+                )
+                return diagnostic.correlation_analysis(data, show_timing=show_timing)
+            raise TypeError(
+                "⚠️ BizLens: correlation_analysis(x) expects a DataFrame, "
+                "or pass two series: correlation_analysis(x, y)."
+            )
+        return inference.correlation_test(x, y, show_timing=show_timing)

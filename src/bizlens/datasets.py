@@ -1,5 +1,5 @@
 """
-BizLens v2.3.5 — Datasets & Event Log Repository
+BizLens v2.3.6 — Datasets & Event Log Repository
 """
 
 import pandas as pd
@@ -79,6 +79,112 @@ def list_datasets() -> dict:
             "bizlens.utils.to_pandas(df)",
         ],
     }
+
+
+# Explicit licensing for self-paced learners (also printed by data_source_info)
+DATA_SOURCES = {
+    "tips": {
+        "origin": "seaborn / mwaskom seaborn-data",
+        "license": "BSD-compatible teaching data (see seaborn-data repo)",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Classic restaurant tips sample; free for teaching and research demos.",
+    },
+    "titanic": {
+        "origin": "seaborn / public Titanic passenger records (curated)",
+        "license": "Public historical data via seaborn-data",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Historical disaster data; use for teaching association/classification.",
+    },
+    "penguins": {
+        "origin": "Palmer Penguins via seaborn-data",
+        "license": "CC0 (Palmer Station data products; see seaborn-data)",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Biological measurements; great for clustering/PCA demos.",
+    },
+    "iris": {
+        "origin": "Fisher iris via seaborn-data",
+        "license": "Public domain / teaching classic",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Classic multivariate dataset.",
+    },
+    "diamonds": {
+        "origin": "seaborn-data diamonds sample",
+        "license": "See seaborn-data repository",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Price vs carat style regressions.",
+    },
+    "mpg": {
+        "origin": "seaborn-data / UCI Auto MPG lineage",
+        "license": "See seaborn-data / UCI notices",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Fuel economy teaching set.",
+    },
+    "flights": {
+        "origin": "seaborn-data flights",
+        "license": "See seaborn-data repository",
+        "url": "https://github.com/mwaskom/seaborn-data",
+        "note": "Small time-series style table.",
+    },
+    "sales_india_store_revenue": {
+        "origin": "Original BizLens teaching case (Solution Gate Learn)",
+        "license": "CC0 1.0 (public domain dedication) — free to reuse",
+        "url": "https://github.com/solutiongate-learn/bizlens",
+        "note": "Synthetic but realistic ₹ Lakh retail drivers; fixed seed CSV.",
+    },
+    "process_generators": {
+        "origin": "BizLens synthetic event-log generators",
+        "license": "CC0 1.0 — activity names are generic, not third-party IP",
+        "url": "https://github.com/solutiongate-learn/bizlens",
+        "note": "HR, healthcare, manufacturing, tech support, e-commerce simulations.",
+    },
+}
+
+
+def data_source_info(name: str = None) -> dict:
+    """
+    Print licensing / origin for teaching datasets (self-paced transparency).
+
+    Parameters
+    ----------
+    name : str or None
+        Dataset key (e.g. ``\"tips\"``) or None to show all known entries.
+    """
+    from rich.table import Table as RichTable
+
+    table = RichTable(title="BizLens data sources & licensing", header_style="bold blue")
+    table.add_column("Dataset", style="cyan")
+    table.add_column("Origin")
+    table.add_column("License")
+    table.add_column("Notes")
+
+    if name is None:
+        items = DATA_SOURCES.items()
+    else:
+        key = name.strip().lower().replace("-", "_")
+        if key not in DATA_SOURCES:
+            # fuzzy: process generators
+            if "generate" in key or key in {
+                "hr", "healthcare", "manufacturing", "ecommerce", "event_log"
+            }:
+                key = "process_generators"
+            elif key not in DATA_SOURCES:
+                console.print(
+                    f"[yellow]No license card for '{name}'. "
+                    f"Known keys: {list(DATA_SOURCES)}[/yellow]"
+                )
+                return {}
+        items = [(key, DATA_SOURCES[key])]
+
+    out = {}
+    for key, meta in items:
+        table.add_row(key, meta["origin"], meta["license"], meta["note"])
+        out[key] = meta
+    console.print(table)
+    console.print(
+        "[dim]Conscientious reuse: prefer citing the URL above in coursework. "
+        "Seaborn tables: https://github.com/mwaskom/seaborn-data[/dim]"
+    )
+    return out
 
 
 def load_sales_india_store_revenue() -> pd.DataFrame:

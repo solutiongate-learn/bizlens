@@ -1,6 +1,6 @@
 """
 BizLens Diagnostic Module — Data Quality & Statistical Diagnostics
-Version: 2.3.7
+Version: 2.3.8
 """
 
 import pandas as pd

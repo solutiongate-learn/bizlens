@@ -7,7 +7,7 @@ Descriptive · Diagnostic · Classical ML · Process mining intro · Rich tables
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release: v2.3.7**
+**Current release: v2.3.8**
 
 BizLens is a lightweight analytics library designed for **BBA/MBA classrooms**, workshops, and reproducible demos. It focuses on clear tables, honest statistical reporting, and real teaching datasets — not an enterprise “do everything” suite.
 
@@ -142,7 +142,7 @@ Release process: see [DEPLOY.md](DEPLOY.md). Roadmap: [ROADMAP.md](ROADMAP.md). 
 ## Citation / teaching use
 
 ```text
-Singh, S. (2026). BizLens (Version 2.3.7) [Computer software].
+Singh, S. (2026). BizLens (Version 2.3.8) [Computer software].
 https://github.com/solutiongate-learn/bizlens
 ```
 

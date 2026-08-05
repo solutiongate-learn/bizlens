@@ -1,6 +1,6 @@
 """
 BizLens Tables Module — Educational Statistical Tables & Summaries
-Version: 2.3.7
+Version: 2.3.8
 """
 
 import pandas as pd

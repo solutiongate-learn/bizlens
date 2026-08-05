@@ -5,6 +5,8 @@ include ROADMAP.md
 include DEPLOY.md
 include pyproject.toml
 recursive-include src/bizlens/data *.csv *.json
+recursive-include src/bizlens/templates *
+recursive-include templates *
 recursive-include notebooks *.ipynb
 recursive-include tests *.py
 global-exclude *.py[cod] __pycache__ .DS_Store

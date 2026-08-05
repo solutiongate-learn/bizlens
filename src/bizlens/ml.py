@@ -1,7 +1,7 @@
 """
 BizLens ML helpers — teaching-first classical machine learning.
 
-Version: 2.3.7
+Version: 2.3.8
 
 Design notes
 ------------

@@ -1,0 +1,6 @@
+case_id,activity,timestamp,resource
+C1,Start,2024-01-01 09:00:00,Sys
+C1,Approve,2024-01-01 11:00:00,Alice
+C2,Start,2024-01-02 09:00:00,Sys
+C2,Review,2024-01-02 10:00:00,Bob
+C2,Approve,2024-01-02 12:00:00,Alice

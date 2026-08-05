@@ -1,5 +1,5 @@
 """
-Regression tests for BizLens v2.3.7 (trust + curriculum release).
+Regression tests for BizLens v2.3.8 (trust + curriculum release).
 
 Covers:
 - Integer-column outlier injection
@@ -49,7 +49,7 @@ def _silence(fn, *args, **kwargs):
 
 class TestVersion(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, "2.3.7")
+        self.assertEqual(__version__, "2.3.8")
 
 
 class TestAddOutliers(unittest.TestCase):
@@ -199,6 +199,34 @@ class TestSelfPacedHelpers(unittest.TestCase):
     def test_data_dictionary(self):
         df = _silence(bl.data_io.load_open_dataset, "tips", prefer="bundled", show_preview=False)
         _silence(bl.data_io.data_dictionary, df)
+
+    def test_validate_schema_and_roles(self):
+        df = _silence(bl.data_io.load_open_dataset, "tips", prefer="bundled", show_preview=False)
+        out = _silence(
+            bl.data_io.validate_schema, df, y="tip", x=["total_bill", "size"], problem_type="regression"
+        )
+        self.assertTrue(out["ok"])
+        with self.assertRaises(ValueError):
+            _silence(bl.data_io.validate_schema, df, y="missing_col")
+
+    def test_load_from_config(self):
+        cfg = {
+            "id": "t",
+            "source": "tips",
+            "y": "tip",
+            "x": ["total_bill"],
+        }
+        df = _silence(bl.data_io.load_from_config, cfg, show_preview=False)
+        self.assertIn("tip", df.columns)
+
+    def test_export_excel(self):
+        df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
+        path = _silence(bl.data_io.export_excel, df, "/tmp/bizlens_test_export.xlsx")
+        self.assertTrue(path.exists())
+
+    def test_list_templates(self):
+        found = _silence(bl.data_io.list_templates)
+        self.assertTrue(any("template_regression" in k for k in found))
 
 
 if __name__ == "__main__":

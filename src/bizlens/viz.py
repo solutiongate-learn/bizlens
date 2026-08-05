@@ -1,7 +1,7 @@
 """
 BizLens visualization helpers — consistent, classroom-friendly charts.
 
-Version: 2.3.7
+Version: 2.3.8
 
 Best practices encoded here
 ---------------------------

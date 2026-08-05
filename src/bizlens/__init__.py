@@ -1,7 +1,7 @@
 """
 BizLens — Integrated Analytics Platform for teaching and practice.
 
-Version 2.3.7
+Version 2.3.8
 
 Public surface
 --------------
@@ -13,7 +13,7 @@ Public surface
 Release notes: see CHANGELOG.md in the repository root.
 """
 
-__version__ = "2.3.7"
+__version__ = "2.3.8"
 __author__ = "Sudhanshu Singh"
 __email__ = "sudhanshu@solutiongate.in"
 

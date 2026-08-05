@@ -1,5 +1,5 @@
 """
-BizLens v2.3.7 — Descriptive Analytics Core
+BizLens v2.3.8 — Descriptive Analytics Core
 """
 
 import warnings
@@ -23,7 +23,7 @@ def describe(data, include_plots: bool = True, show_timing: bool = False):
     if ENABLE_PROFILING or show_timing:
         start_total = time.perf_counter()
 
-    console.print(Panel("[bold cyan]BizLens Descriptive Analytics v2.3.7[/bold cyan]", style="bold blue"))
+    console.print(Panel("[bold cyan]BizLens Descriptive Analytics v2.3.8[/bold cyan]", style="bold blue"))
 
     df = to_pandas(data)
 

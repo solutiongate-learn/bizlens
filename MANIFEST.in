@@ -1,13 +1,10 @@
-include README_FINAL.md
+include README.md
 include LICENSE
-include requirements_v0_6_0.txt
+include CHANGELOG.md
+include ROADMAP.md
+include DEPLOY.md
 include pyproject.toml
-include setup.py
-
-recursive-include src *.py
+recursive-include src/bizlens/data *.csv *.json
+recursive-include notebooks *.ipynb
 recursive-include tests *.py
-recursive-include docs *.md
-
-exclude tests/
-exclude .github/
-exclude .git/
+global-exclude *.py[cod] __pycache__ .DS_Store

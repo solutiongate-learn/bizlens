@@ -1,5 +1,5 @@
 """
-BizLens Preprocessing Module v2.3.2
+BizLens Preprocessing Module v2.3.5
 Creates realistic messy data and provides cleaning pipeline.
 Designed to be better than textbook examples.
 """
@@ -35,16 +35,33 @@ class preprocess:
 
     @staticmethod
     def add_outliers(df, columns=None, rate=0.05, severity=3.0, show_timing: bool = False):
-        """Inject realistic outliers."""
+        """Inject realistic outliers.
+
+        Numeric columns are coerced to float before assignment so integer
+        columns (e.g. tips['size']) do not raise on float outlier injection.
+        """
         if ENABLE_PROFILING or show_timing:
             start = time.perf_counter()
         df = to_pandas(df).copy()
         if columns is None:
             columns = df.select_dtypes(include=[np.number]).columns.tolist()
         for col in columns:
-            if col in df.columns:
-                mask = np.random.rand(len(df)) < rate
-                df.loc[mask, col] = df[col].mean() + severity * df[col].std() * np.random.randn(mask.sum())
+            if col not in df.columns:
+                continue
+            if not pd.api.types.is_numeric_dtype(df[col]):
+                continue
+            # Coerce to float so mean + noise assignment works on int64/nullable ints
+            if not pd.api.types.is_float_dtype(df[col]):
+                df[col] = df[col].astype(float)
+            mask = np.random.rand(len(df)) < rate
+            n_out = int(mask.sum())
+            if n_out == 0:
+                continue
+            mean = df[col].mean()
+            std = df[col].std()
+            if pd.isna(std) or std == 0:
+                std = 1.0
+            df.loc[mask, col] = mean + severity * std * np.random.randn(n_out)
         console.print(f"[yellow]⚠️ Injected outliers in {len(columns)} columns ({rate*100:.1f}% rate)[/yellow]")
         if ENABLE_PROFILING or show_timing:
             console.print(f"[dim][Profiling] preprocess.add_outliers completed in {time.perf_counter()-start:.4f}s[/dim]")

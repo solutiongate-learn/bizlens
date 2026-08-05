@@ -1,5 +1,5 @@
 """
-BizLens EDA Module v2.3.2
+BizLens EDA Module v2.3.5
 Advanced Exploratory Data Analysis with rich educational insights.
 """
 

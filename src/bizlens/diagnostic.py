@@ -1,6 +1,6 @@
 """
 BizLens Diagnostic Module — Data Quality & Statistical Diagnostics
-Version: 2.3.2
+Version: 2.3.5
 """
 
 import pandas as pd
@@ -36,6 +36,14 @@ class diagnostic:
         else:
             data = df.iloc[:, 0].dropna() if len(df.columns) > 0 else pd.Series()
 
+        # Full-series |z| once for display (and for zscore method).
+        # Never call stats.zscore on a length-1 array — that always returns nan.
+        if len(data) > 1 and np.nanstd(data.values.astype(float)) > 0:
+            full_z = np.abs(stats.zscore(data.values.astype(float)))
+        else:
+            full_z = np.full(len(data), np.nan)
+        z_series = pd.Series(full_z, index=data.index)
+
         if method == 'iqr':
             Q1 = data.quantile(0.25)
             Q3 = data.quantile(0.75)
@@ -44,8 +52,9 @@ class diagnostic:
             upper = Q3 + 1.5 * IQR
             outlier_mask = (data < lower) | (data > upper)
         elif method == 'zscore':
-            z_scores = np.abs(stats.zscore(data))
-            outlier_mask = z_scores > 3
+            outlier_mask = z_series > 3
+            # Treat NaN (constant series) as non-outlier
+            outlier_mask = outlier_mask.fillna(False)
         elif method == 'isolation':
             scaler = StandardScaler()
             data_scaled = scaler.fit_transform(data.values.reshape(-1, 1))
@@ -62,9 +71,11 @@ class diagnostic:
         table.add_column("Value", justify="right", style="red")
         table.add_column("Z-Score", justify="right", style="yellow")
 
-        for idx, value in zip(outlier_indices[:15], data[outlier_mask].values[:15]):
-            zscore = abs(stats.zscore([value])[0])
-            table.add_row(str(idx), f"{value:.4f}", f"{zscore:.2f}")
+        for idx in outlier_indices[:15]:
+            value = data.loc[idx]
+            zscore = z_series.loc[idx]
+            z_str = "—" if pd.isna(zscore) else f"{float(zscore):.2f}"
+            table.add_row(str(idx), f"{float(value):.4f}", z_str)
 
         console.print(table)
         console.print(f"[bold cyan]Found {len(outlier_indices)} outliers[/bold cyan]")

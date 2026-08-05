@@ -1,6 +1,6 @@
 """
 BizLens Inference Module — Statistical Inference & Hypothesis Testing
-Version: 2.3.2
+Version: 2.3.5
 """
 
 import pandas as pd

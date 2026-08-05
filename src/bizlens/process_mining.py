@@ -1,6 +1,6 @@
 """
 BizLens Process Mining Module — Event Log & Business Process Analysis
-Version: 2.3.2
+Version: 2.3.5
 """
 
 import pandas as pd
@@ -177,3 +177,137 @@ class process_mining:
             'start_activities': list(start_activities),
             'end_activities': list(end_activities)
         }
+
+    @staticmethod
+    def directly_follows_graph(
+        event_log,
+        case_id_col: str = "case_id",
+        activity_col: str = "activity",
+        timestamp_col: str = "timestamp",
+        min_frequency: int = 1,
+        show_timing: bool = False,
+    ):
+        """
+        Build a directly-follows graph (DFG) edge list for process maps.
+
+        Each edge A → B counts how often activity B immediately follows A
+        within the same case (sorted by timestamp). Suitable for NetworkX /
+        Plotly visualization in notebooks.
+
+        Parameters
+        ----------
+        min_frequency : int
+            Drop edges with fewer than this many observations (noise filter).
+
+        Returns
+        -------
+        edges : pandas.DataFrame
+            Columns: ``source``, ``target``, ``frequency``.
+        summary : dict
+            Node list and total edge count for quick inspection.
+        """
+        if ENABLE_PROFILING or show_timing:
+            start = time.perf_counter()
+
+        df = to_pandas(event_log).copy()
+        if timestamp_col in df.columns:
+            df[timestamp_col] = pd.to_datetime(df[timestamp_col])
+            df = df.sort_values([case_id_col, timestamp_col])
+        else:
+            df = df.sort_values([case_id_col])
+
+        pairs = []
+        for _, case_df in df.groupby(case_id_col, sort=False):
+            acts = case_df[activity_col].tolist()
+            for i in range(len(acts) - 1):
+                pairs.append((acts[i], acts[i + 1]))
+
+        if not pairs:
+            edges = pd.DataFrame(columns=["source", "target", "frequency"])
+        else:
+            edges = (
+                pd.DataFrame(pairs, columns=["source", "target"])
+                .value_counts()
+                .reset_index(name="frequency")
+            )
+            edges = edges[edges["frequency"] >= min_frequency].reset_index(drop=True)
+
+        table = RichTable(title="Directly-Follows Graph (top edges)", header_style="bold blue")
+        table.add_column("From", style="cyan")
+        table.add_column("To", style="cyan")
+        table.add_column("Frequency", justify="right", style="magenta")
+        for _, row in edges.head(15).iterrows():
+            table.add_row(str(row["source"]), str(row["target"]), str(int(row["frequency"])))
+        console.print(table)
+        console.print(
+            "[dim]Teaching note: a DFG is a frequency map of consecutive steps — "
+            "not a full BPMN model. Filter rare edges with min_frequency for clarity.[/dim]"
+        )
+
+        summary = {
+            "n_edges": int(len(edges)),
+            "n_nodes": int(pd.unique(edges[["source", "target"]].values.ravel()).size)
+            if len(edges)
+            else 0,
+            "total_transitions": int(edges["frequency"].sum()) if len(edges) else 0,
+        }
+
+        if ENABLE_PROFILING or show_timing:
+            console.print(
+                f"[dim][Profiling] process_mining.directly_follows_graph "
+                f"in {time.perf_counter() - start:.4f}s[/dim]"
+            )
+
+        return edges, summary
+
+    @staticmethod
+    def resource_analysis(
+        event_log,
+        resource_col: str = "resource",
+        activity_col: str = "activity",
+        case_id_col: str = "case_id",
+        show_timing: bool = False,
+    ):
+        """
+        Summarise workload by resource (who performs which activities).
+
+        Requires a ``resource`` column (present on BizLens synthetic event logs).
+        """
+        if ENABLE_PROFILING or show_timing:
+            start = time.perf_counter()
+
+        df = to_pandas(event_log)
+        if resource_col not in df.columns:
+            raise ValueError(
+                f"Column '{resource_col}' not found. "
+                "Synthetic generators include a 'resource' field."
+            )
+
+        counts = (
+            df.groupby([resource_col, activity_col])
+            .size()
+            .reset_index(name="events")
+            .sort_values("events", ascending=False)
+        )
+        by_resource = (
+            df.groupby(resource_col)
+            .agg(events=(activity_col, "count"), cases=(case_id_col, "nunique"))
+            .sort_values("events", ascending=False)
+            .reset_index()
+        )
+
+        table = RichTable(title="Resource Workload", header_style="bold blue")
+        table.add_column("Resource", style="cyan")
+        table.add_column("Events", justify="right")
+        table.add_column("Distinct cases", justify="right")
+        for _, row in by_resource.head(15).iterrows():
+            table.add_row(str(row[resource_col]), str(int(row["events"])), str(int(row["cases"])))
+        console.print(table)
+
+        if ENABLE_PROFILING or show_timing:
+            console.print(
+                f"[dim][Profiling] process_mining.resource_analysis "
+                f"in {time.perf_counter() - start:.4f}s[/dim]"
+            )
+
+        return by_resource, counts

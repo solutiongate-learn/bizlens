@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bizlens"
-version = "2.3.4"
-description = "Integrated Analytics Platform - Descriptive, Diagnostic & Predictive Analytics with Sample vs Population Distinction"
+version = "2.3.5"
+description = "Teaching-first business analytics: descriptive stats, inference, classical ML, and process-mining intro with Rich tables"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
@@ -15,8 +15,14 @@ maintainers = [
     {name = "Sudhanshu Singh", email = "sudhanshu@solutiongate.in"}
 ]
 keywords = [
-    "business analytics", "statistics", "process mining", "machine learning",
-    "data analysis", "descriptive analytics", "predictive analytics", "rich tables"
+    "business analytics",
+    "statistics",
+    "process mining",
+    "machine learning",
+    "data analysis",
+    "descriptive analytics",
+    "education",
+    "rich tables",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -30,6 +36,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Education",
 ]
 requires-python = ">=3.9"
 dependencies = [
@@ -46,15 +53,27 @@ dependencies = [
     "networkx>=2.8.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "build>=1.0",
+    "twine>=4.0",
+    "pytest>=7.0",
+]
+streamlit = [
+    "streamlit>=1.28",
+]
+
 [project.urls]
 Homepage = "https://github.com/solutiongate-learn/bizlens"
 Documentation = "https://github.com/solutiongate-learn/bizlens#readme"
 Repository = "https://github.com/solutiongate-learn/bizlens"
 Issues = "https://github.com/solutiongate-learn/bizlens/issues"
 Changelog = "https://github.com/solutiongate-learn/bizlens/blob/main/CHANGELOG.md"
+RegressionExplorer = "https://regression-explorer.lovable.app/"
+NLPPlayground = "https://nlpplayground.streamlit.app/"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-bizlens = ["*.csv", "*.json"]
+bizlens = ["data/*.csv", "data/*.json"]

@@ -1,5 +1,5 @@
 """
-BizLens v2.3.2 — Datasets & Event Log Repository
+BizLens v2.3.5 — Datasets & Event Log Repository
 """
 
 import pandas as pd
@@ -16,14 +16,32 @@ console = Console()
 
 
 def load_dataset(name: str, show_timing: bool = False) -> pd.DataFrame:
+    """
+    Load a named teaching dataset.
+
+    Built-in:
+        * ``sales_india_store_revenue`` — bundled Indian retail regression case
+        * seaborn names: ``tips``, ``titanic``, ``iris``, ``penguins``, ...
+    """
     if ENABLE_PROFILING or show_timing:
         t0 = time.perf_counter()
+
+    key = name.strip().lower().replace("-", "_")
+    if key in {"sales_india_store_revenue", "sales_india", "india_sales"}:
+        df = load_sales_india_store_revenue()
+        if ENABLE_PROFILING or show_timing:
+            console.print(
+                f"[dim][Profiling] load_dataset in {time.perf_counter() - t0:.4f}s[/dim]"
+            )
+        return df
 
     try:
         df = sns.load_dataset(name)
         console.print(f"[green]✅ Loaded '{name}' ({len(df)} rows)[/green]")
         if ENABLE_PROFILING or show_timing:
-            console.print(f"[dim][Profiling] load_dataset in {time.perf_counter()-t0:.4f}s[/dim]")
+            console.print(
+                f"[dim][Profiling] load_dataset in {time.perf_counter() - t0:.4f}s[/dim]"
+            )
         return df
     except Exception as e:
         console.print(f"[red]Error loading '{name}': {e}[/red]")
@@ -31,8 +49,25 @@ def load_dataset(name: str, show_timing: bool = False) -> pd.DataFrame:
 
 
 def list_datasets() -> dict:
+    """
+    Advertise datasets and generators that are actually available.
+
+    Classic names are loaded via seaborn (requires network/cache on first use).
+    ``sales_india_store_revenue`` is a bundled teaching CSV (always offline).
+    """
     return {
-        "Classic Datasets": ["tips", "iris", "titanic", "penguins", "diamonds", "mpg", "flights"],
+        "Classic Datasets (seaborn)": [
+            "tips",
+            "iris",
+            "titanic",
+            "penguins",
+            "diamonds",
+            "mpg",
+            "flights",
+        ],
+        "Bundled teaching cases": [
+            "sales_india_store_revenue",  # load_dataset("sales_india_store_revenue")
+        ],
         "Process Mining Event Logs": [
             "generate_hr_onboarding_event_log()",
             "generate_healthcare_event_log()",
@@ -41,10 +76,42 @@ def list_datasets() -> dict:
             "generate_clean_ecommerce_data()",
         ],
         "Helpers": [
-            "as_pandas(df) → Best for visualization",
-            "as_polars(df) → Best for speed"
-        ]
+            "bizlens.utils.to_pandas(df)",
+        ],
     }
+
+
+def load_sales_india_store_revenue() -> pd.DataFrame:
+    """
+    Fixed Indian retail teaching case (₹ Lakh units, positive revenue).
+
+    Columns: AdSpend_Lakh, PriceIndex, SalesStaff, PromoDays, Revenue_Lakh.
+    Used by Regression Explorer-aligned notebooks; seed-stable CSV in package data.
+    """
+    from importlib import resources
+    from pathlib import Path
+
+    # Prefer package data; fall back to repo data/ for editable installs
+    candidates = []
+    try:
+        pkg = resources.files("bizlens") / "data" / "sales_india_store_revenue.csv"
+        candidates.append(Path(str(pkg)))
+    except Exception:
+        pass
+    here = Path(__file__).resolve()
+    candidates.append(here.parent / "data" / "sales_india_store_revenue.csv")
+    candidates.append(here.parents[2] / "data" / "sales_india_store_revenue.csv")
+
+    for path in candidates:
+        if path.is_file():
+            df = pd.read_csv(path)
+            console.print(
+                f"[green]✅ Loaded sales_india_store_revenue ({len(df)} rows)[/green]"
+            )
+            return df
+    raise FileNotFoundError(
+        "sales_india_store_revenue.csv not found. Reinstall bizlens or check data/."
+    )
 
 
 def _simulate_process(process_def, n_cases, start_date='2023-01-01', seed=42):

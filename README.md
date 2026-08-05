@@ -7,7 +7,7 @@ Descriptive · Diagnostic · Classical ML · Process mining intro · Rich tables
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Current release: v2.3.6**
+**Current release: v2.3.7**
 
 BizLens is a lightweight analytics library designed for **BBA/MBA classrooms**, workshops, and reproducible demos. It focuses on clear tables, honest statistical reporting, and real teaching datasets — not an enterprise “do everything” suite.
 
@@ -45,7 +45,8 @@ bl.tables.tables.frequency_table(tips["day"])
 | `process_mining` | Cases, variants, bottlenecks, DFG, resources | `bl.process_mining.process_mining.case_metrics(log)` |
 | `ml` | Classical ML reports (sklearn) | `bl.ml.ml.linear_regression_report(...)` |
 | `viz` | Notebook chart theme helpers | `bl.viz.apply_theme()` |
-| `datasets` | Seaborn + bundled sales case + event logs | `bl.load_dataset("sales_india_store_revenue")` |
+| `datasets` | Offline-first open tables + event-log generators | `bl.load_dataset("tips")` |
+| `data_io` | CSV / Excel / public Google Sheet / open dataset loaders | `bl.data_io.load_open_dataset("penguins")` |
 | `deploy` | Streamlit scaffold | `bl.deploy.deploy.streamlit_app(df, launch=False)` |
 
 **Nested API style (by design):** `bl.<module>.<class>.<method>(...)`.
@@ -72,7 +73,10 @@ Suggested path for regression week: *Explorer (10 min) → Colab notebook (45 mi
 
 ## Curriculum notebooks (Colab)
 
-Self-contained notebooks under [`notebooks/`](notebooks/). Each installs BizLens in the first code cell. **Real / familiar data first**; synthetic labs only later.
+Self-contained notebooks under [`notebooks/`](notebooks/). Each installs BizLens in the first code cell.
+
+**Structure (every notebook):** Setup → **DATA (load only)** → Exploratory → Descriptive → Predictive (if applicable) → Insights → optional synthetic lab.  
+**Data** is separated from analysis code; loaders support offline bundles, HTTPS CSV, Excel, and public Google Sheets.
 
 ### Foundations & descriptive / diagnostic
 
@@ -138,7 +142,7 @@ Release process: see [DEPLOY.md](DEPLOY.md). Roadmap: [ROADMAP.md](ROADMAP.md). 
 ## Citation / teaching use
 
 ```text
-Singh, S. (2026). BizLens (Version 2.3.6) [Computer software].
+Singh, S. (2026). BizLens (Version 2.3.7) [Computer software].
 https://github.com/solutiongate-learn/bizlens
 ```
 

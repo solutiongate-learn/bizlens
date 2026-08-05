@@ -1,5 +1,5 @@
 """
-Regression tests for BizLens v2.3.6 (trust + curriculum release).
+Regression tests for BizLens v2.3.7 (trust + curriculum release).
 
 Covers:
 - Integer-column outlier injection
@@ -49,7 +49,7 @@ def _silence(fn, *args, **kwargs):
 
 class TestVersion(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(__version__, "2.3.6")
+        self.assertEqual(__version__, "2.3.7")
 
 
 class TestAddOutliers(unittest.TestCase):
@@ -190,6 +190,15 @@ class TestSelfPacedHelpers(unittest.TestCase):
     def test_data_source_info(self):
         info = _silence(bl.data_source_info, "tips")
         self.assertIn("tips", info)
+
+    def test_load_open_dataset_offline(self):
+        df = _silence(bl.data_io.load_open_dataset, "tips", prefer="bundled")
+        self.assertGreater(len(df), 100)
+        self.assertIn("tip", df.columns)
+
+    def test_data_dictionary(self):
+        df = _silence(bl.data_io.load_open_dataset, "tips", prefer="bundled", show_preview=False)
+        _silence(bl.data_io.data_dictionary, df)
 
 
 if __name__ == "__main__":

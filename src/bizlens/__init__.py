@@ -1,7 +1,7 @@
 """
 BizLens — Integrated Analytics Platform for teaching and practice.
 
-Version 2.3.6
+Version 2.3.7
 
 Public surface
 --------------
@@ -13,7 +13,7 @@ Public surface
 Release notes: see CHANGELOG.md in the repository root.
 """
 
-__version__ = "2.3.6"
+__version__ = "2.3.7"
 __author__ = "Sudhanshu Singh"
 __email__ = "sudhanshu@solutiongate.in"
 
@@ -44,6 +44,7 @@ from . import (
     ml,
     viz,
     deploy,
+    data_io,
 )
 from .datasets import (
     load_dataset,
@@ -71,6 +72,7 @@ __all__ = [
     "ml",
     "viz",
     "deploy",
+    "data_io",
     "load_dataset",
     "list_datasets",
     "data_source_info",

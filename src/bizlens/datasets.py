@@ -1,5 +1,5 @@
 """
-BizLens v2.3.6 — Datasets & Event Log Repository
+BizLens v2.3.7 — Datasets & Event Log Repository
 """
 
 import pandas as pd
@@ -17,11 +17,16 @@ console = Console()
 
 def load_dataset(name: str, show_timing: bool = False) -> pd.DataFrame:
     """
-    Load a named teaching dataset.
+    Load a named teaching dataset (offline-first).
 
-    Built-in:
-        * ``sales_india_store_revenue`` — bundled Indian retail regression case
-        * seaborn names: ``tips``, ``titanic``, ``iris``, ``penguins``, ...
+    Resolution order
+    ----------------
+    1. Bundled package CSV under ``bizlens/data/`` (no network)
+    2. Special cases (``sales_india_store_revenue``)
+    3. seaborn (requires network/cache) as last resort
+
+    Built-in short names include: tips, titanic, penguins, iris,
+    sales_india_store_revenue, diabetes_sklearn, breast_cancer_sklearn.
     """
     if ENABLE_PROFILING or show_timing:
         t0 = time.perf_counter()
@@ -35,9 +40,28 @@ def load_dataset(name: str, show_timing: bool = False) -> pd.DataFrame:
             )
         return df
 
+    # Offline package CSV (preferred for self-paced / SSL-hostile environments)
+    try:
+        from .data_io import _find_bundled_csv
+
+        path = _find_bundled_csv(key)
+        if path is not None:
+            df = pd.read_csv(path)
+            console.print(
+                f"[green]✅ Loaded '{key}' from package data "
+                f"({len(df)} rows, offline)[/green]"
+            )
+            if ENABLE_PROFILING or show_timing:
+                console.print(
+                    f"[dim][Profiling] load_dataset in {time.perf_counter() - t0:.4f}s[/dim]"
+                )
+            return df
+    except Exception:
+        pass
+
     try:
         df = sns.load_dataset(name)
-        console.print(f"[green]✅ Loaded '{name}' ({len(df)} rows)[/green]")
+        console.print(f"[green]✅ Loaded '{name}' via seaborn ({len(df)} rows)[/green]")
         if ENABLE_PROFILING or show_timing:
             console.print(
                 f"[dim][Profiling] load_dataset in {time.perf_counter() - t0:.4f}s[/dim]"
@@ -130,6 +154,18 @@ DATA_SOURCES = {
         "license": "CC0 1.0 (public domain dedication) — free to reuse",
         "url": "https://github.com/solutiongate-learn/bizlens",
         "note": "Synthetic but realistic ₹ Lakh retail drivers; fixed seed CSV.",
+    },
+    "diabetes_sklearn": {
+        "origin": "scikit-learn load_diabetes (Efron et al. disease progression)",
+        "license": "Bundled via scikit-learn; free for teaching/research",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_diabetes.html",
+        "note": "Numeric regression features; good predictive demo.",
+    },
+    "breast_cancer_sklearn": {
+        "origin": "scikit-learn load_breast_cancer (UCI Wisconsin)",
+        "license": "Open UCI-derived via scikit-learn",
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html",
+        "note": "Binary classification on cell measurements.",
     },
     "process_generators": {
         "origin": "BizLens synthetic event-log generators",

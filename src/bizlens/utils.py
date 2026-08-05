@@ -1,5 +1,5 @@
 """
-BizLens Shared Utilities v2.3.6
+BizLens Shared Utilities v2.3.7
 Central helper functions to avoid code duplication.
 """
 

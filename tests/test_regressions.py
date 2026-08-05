@@ -111,6 +111,13 @@ class TestZScore(unittest.TestCase):
         idx, _ = _silence(diagnostic.detect_outliers, pd.Series([1.0] * 20), method="zscore")
         self.assertEqual(idx, [])
 
+    def test_normality_test_runs(self):
+        """Must not crash on modern SciPy (ndtr signature issues)."""
+        s = pd.Series(np.random.normal(0, 1, 100))
+        out = _silence(diagnostic.normality_test, s)
+        self.assertIn("is_normal", out)
+        self.assertIn("recommendation", out)
+
 
 class TestBundledSales(unittest.TestCase):
     def test_load(self):

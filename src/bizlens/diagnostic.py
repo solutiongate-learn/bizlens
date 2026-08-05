@@ -89,38 +89,96 @@ class diagnostic:
 
     @staticmethod
     def normality_test(series, show_timing: bool = False):
+        """
+        Run Shapiro–Wilk, Anderson–Darling, and a robust KS check.
+
+        Notes
+        -----
+        KS is applied to *standardized* values vs N(0,1). This avoids brittle
+        ``kstest(..., args=(mean, std))`` call paths that break on some
+        SciPy/NumPy builds (e.g. ``ndtr()`` signature mismatches).
+        """
         if ENABLE_PROFILING or show_timing:
             start = time.perf_counter()
 
         series = pd.Series(to_pandas(series)) if not isinstance(series, pd.Series) else series
-        data = series.dropna()
+        data = series.dropna().astype(float)
+        if len(data) < 3:
+            raise ValueError("normality_test needs at least 3 non-missing values.")
 
-        sw_stat, sw_p = stats.shapiro(data)
-        ad = stats.anderson(data)
-        ks_stat, ks_p = stats.kstest(data, 'norm', args=(data.mean(), data.std()))
+        # Shapiro is most reliable for n <= 5000; subsample deterministically if larger
+        sw_sample = data if len(data) <= 5000 else data.sample(5000, random_state=42)
+        sw_stat, sw_p = stats.shapiro(sw_sample)
+
+        ad = stats.anderson(data, dist="norm")
+        # Anderson returns critical values at significance levels; index 2 is typically 5%
+        ad_crit = float(ad.critical_values[2]) if len(ad.critical_values) > 2 else float("nan")
+        ad_sig = float(ad.significance_level[2]) if len(ad.significance_level) > 2 else 5.0
+        ad_ok = bool(ad.statistic < ad_crit) if ad_crit == ad_crit else False
+
+        # Standardized KS against standard normal (more portable across SciPy versions)
+        std = float(data.std(ddof=1))
+        if std == 0 or not np.isfinite(std):
+            ks_stat, ks_p = float("nan"), float("nan")
+            ks_ok = False
+        else:
+            z = ((data - data.mean()) / std).to_numpy()
+            try:
+                ks_stat, ks_p = stats.kstest(z, "norm")
+            except TypeError:
+                # Fallback: D'Agostino–Pearson if KS backend is incompatible
+                try:
+                    ks_stat, ks_p = stats.normaltest(data)
+                except Exception:
+                    ks_stat, ks_p = float("nan"), float("nan")
+            ks_ok = bool(ks_p > 0.05) if ks_p == ks_p else False
 
         table = RichTable(title="Normality Tests", header_style="bold blue")
         table.add_column("Test", style="cyan")
         table.add_column("Statistic", justify="right")
-        table.add_column("P-Value", justify="right")
+        table.add_column("P-Value / crit.", justify="right")
         table.add_column("Result", style="green")
 
-        table.add_row("Shapiro-Wilk", f"{sw_stat:.4f}", f"{sw_p:.4f}", "✓ Normal" if sw_p > 0.05 else "✗ Not Normal")
-        table.add_row("Anderson-Darling", f"{ad.statistic:.4f}", f"{ad.significance_level[2]/100:.4f}", 
-                      "✓ Normal" if ad.statistic < ad.critical_values[2] else "✗ Not Normal")
-        table.add_row("Kolmogorov-Smirnov", f"{ks_stat:.4f}", f"{ks_p:.4f}", "✓ Normal" if ks_p > 0.05 else "✗ Not Normal")
+        table.add_row(
+            "Shapiro-Wilk",
+            f"{sw_stat:.4f}",
+            f"{sw_p:.4f}",
+            "✓ Normal" if sw_p > 0.05 else "✗ Not Normal",
+        )
+        table.add_row(
+            "Anderson-Darling",
+            f"{ad.statistic:.4f}",
+            f"5% crit={ad_crit:.4f}" if ad_crit == ad_crit else "—",
+            "✓ Normal" if ad_ok else "✗ Not Normal",
+        )
+        ks_p_str = f"{ks_p:.4f}" if ks_p == ks_p else "—"
+        ks_stat_str = f"{ks_stat:.4f}" if ks_stat == ks_stat else "—"
+        table.add_row(
+            "Kolmogorov-Smirnov (std.)",
+            ks_stat_str,
+            ks_p_str,
+            "✓ Normal" if ks_ok else "✗ Not Normal",
+        )
 
         console.print(table)
+        console.print(
+            "[dim]Teaching note: with large n, tiny departures from normality yield small p-values. "
+            "Use plots + domain knowledge alongside tests.[/dim]"
+        )
 
-        is_normal = sum([sw_p > 0.05, ks_p > 0.05]) >= 1
+        is_normal = sum([sw_p > 0.05, ks_ok, ad_ok]) >= 2
 
         if ENABLE_PROFILING or show_timing:
             duration = time.perf_counter() - start
             console.print(f"[dim][Profiling] diagnostic.normality_test completed in {duration:.4f}s[/dim]")
 
         return {
-            'is_normal': is_normal,
-            'recommendation': 'parametric' if is_normal else 'non-parametric'
+            "is_normal": is_normal,
+            "recommendation": "parametric" if is_normal else "non-parametric",
+            "shapiro": {"statistic": float(sw_stat), "pvalue": float(sw_p)},
+            "anderson": {"statistic": float(ad.statistic), "critical_5pct": ad_crit},
+            "ks": {"statistic": float(ks_stat) if ks_stat == ks_stat else None,
+                   "pvalue": float(ks_p) if ks_p == ks_p else None},
         }
 
 

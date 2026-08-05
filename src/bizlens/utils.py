@@ -13,22 +13,34 @@ except ImportError:
 
 
 def to_pandas(data):
-    """Convert any input (pandas, polars, list, numpy) to pandas DataFrame/Series."""
+    """
+    Convert any input (pandas, polars, list, numpy) to pandas DataFrame/Series.
+
+    Polars conversion prefers ``to_pandas()``; if PyArrow is missing (common on
+    minimal installs), falls back to a pure-Python column copy so teaching demos
+    still work.
+    """
     if isinstance(data, pd.DataFrame):
         return data
-    elif isinstance(data, pd.Series):
+    if isinstance(data, pd.Series):
         return data
-    elif pl and isinstance(data, pl.DataFrame):
-        return data.to_pandas()
-    elif pl and isinstance(data, pl.Series):
-        return data.to_pandas()
-    elif isinstance(data, (list, np.ndarray)):
-        return pd.Series(data)
-    else:
+    if pl and isinstance(data, pl.DataFrame):
         try:
-            return pd.DataFrame(data)
-        except Exception:
-            raise TypeError(f"BizLens: Unsupported data type: {type(data)}")
+            return data.to_pandas()
+        except (ModuleNotFoundError, ImportError):
+            # No pyarrow / arrow bridge — slower but dependency-light fallback
+            return pd.DataFrame({c: data[c].to_list() for c in data.columns})
+    if pl and isinstance(data, pl.Series):
+        try:
+            return data.to_pandas()
+        except (ModuleNotFoundError, ImportError):
+            return pd.Series(data.to_list(), name=data.name)
+    if isinstance(data, (list, np.ndarray)):
+        return pd.Series(data)
+    try:
+        return pd.DataFrame(data)
+    except Exception as exc:
+        raise TypeError(f"BizLens: Unsupported data type: {type(data)}") from exc
 
 
 def get_numeric_columns(df):
